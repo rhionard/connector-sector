@@ -72,6 +72,9 @@ game_states = {
       love.graphics.print(next_txt, math.floor(wx / 2) - 50, 10)
       love.graphics.setFont(font_high)
       love.graphics.printf("$" .. game.money, math.floor(wx * 2 / 3) - 110, 30, 100, "right")
+      if game.temp.pineapple then
+        love.graphics.printf("combo: " .. tostring(game.temp.pineapple or 0), math.floor(wx * 2 / 3) - 150, 70, 150, "right")
+      end
       love.graphics.setFont(font_low)
 
       consumable:draw_all(0, wy * 3/4)
@@ -226,21 +229,11 @@ function game:setup_run(char)
   game.requirement = 25
   game.round = 1
   game.stands = {}
+  game.temp = {}
   consumable:init()
   psprite(char)
 
   playerdata[char].init()
-
-  if false then
-
-    for i = 1, 2 do
-
-      for a = 1, 5 do
-        fruit_spawner:add_to_deck(fruit_types:random())
-      end
-
-    end
-  end
 end
 
 
@@ -248,6 +241,7 @@ function game:play()
   player:init()
   fruit:init()
   spawns:init()
+  fruit_spawner:reset_deck()
   for i, j in ipairs(connector_ui.tiles) do
     j.connector.times_triggered = 0
     if (connector_types.list[j.connector.type].start_round ~= nil) then
@@ -259,6 +253,7 @@ function game:play()
   game.timer = 60
   game.spawnrate = 1
   game.grape_bonus = 0
+  game.temp = {}
 
   local floor = math.floor((game.round - 1) / 3)
   local floor_round = (game.round - 1) % 3 + 1
@@ -276,7 +271,13 @@ function game:draw()
   end
 end
 
-function game:gain(pt)
+function game:gain(pt_)
+  local pt = pt_
+  if game.next_score_mult ~= nil then
+    pt = pt * game.next_score_mult
+    game.next_score_mult = nil
+  end
+
   if pt < 0 and game.pts > 0 then
     queues:queue({func = function()
       connectors:proc_all_with_type("loser")
@@ -292,6 +293,18 @@ function game:gain(pt)
   game.pts = game.pts + pt
   if game.pts >= game.requirement then
     game:win()
+  end
+
+  if game.pts == 25 then
+    queues:queue({func = function()
+      connectors:proc_all_with_type("homestretch")
+    end}, 0.05)
+  end
+
+  if game.pts == 100 and therandomize(1,4) then
+    queues:queue({func = function()
+      connectors:proc_all_with_type("hundredcoin")
+    end}, 0.05)
   end
 
 end
@@ -348,20 +361,26 @@ function game:lose()
           engraving = 0.01,
           type = "button",
           button = {
+            draw_func = function () end,
             func = function()
               game.pause = false
               game:set_state("menu")
-              menu_init("menu")
               game:clear()
+              init_menu()
             end,
           }
         }
       }
     }
 
-    table.insert(menu_buttons, k)
+    table.insert(the_menu.contents, k)
   end
   game.lost = true
+end
+
+function game:get_money(a)
+  game.money = game.money + a
+  play_sound("moneys")
 end
 
 function game:clear()

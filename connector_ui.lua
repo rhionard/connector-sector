@@ -14,8 +14,8 @@ function connector_ui:init(startup)
   ]]
   --u
   --j
-  connector_ui:add_tile("debug")
-  connector_ui:add_tile("spoon")
+  connector_ui:add_tile("demolition")
+  connector_ui:add_tile("litterbonus")
   --connector_ui:add_tile("gforce")
     --[[
   connector_ui:add_tile("morepoints")

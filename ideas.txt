@@ -176,6 +176,16 @@ Pineapples Give Combo Points (collecting 3 pineapples ina row give x3 the score)
 
 Fruit that gives points while on screen, so bump synergy and magnet antisynergy. maybe this can be Apricot or Cantaloupe.
 
+Strawberries are prioritized when choosing a random fruit
+
+Mangos give +1 multifruit
+
+Blackberries destroy a random fruit on screen
+
+raspberry spawns a random other berry
+
+invisible fruit. lm. +30 points.
+
 Of course, these build should synergize with eachother in a way. Not only because it's cool, but also because
 the play only has so many triggers. THey'll need a smart strategy in order to use their gained trigger to the fullest.
 Builds don't have to be around fruits either, you can have a Jumping Build or a Hope You Get Lucky build, or maybe just evolve your triggers with stickers
@@ -191,11 +201,13 @@ common-> uncommon if NONE of your most common fruit is on screen
 
 BOSSES
 
+Bosses should NEVER disable runs.
+
 Ground has holes on the sides so you can't collect there without jumping
 
 Comets shoot at you forcing you to jump
 
-No bananas/grapes/whatever
+
 
 Gravity is higher
 
@@ -211,6 +223,10 @@ lose 1% of points every second
 
 Every 10 seconds, disable a random trigger
 
+when timer hits 25, DIE
+
+
+
 
 
 reduce all initial prices by 1$
@@ -225,13 +241,57 @@ most commonly collected fruit gets removed from deck
 
 
 
+next score gain is increased by 50% of the base value
+
++6 points. next score gain is x-1
+
+when you collect a fruit, if the last 3 collected fruits are in alphabetical order (apple banana cherry)
+
++10 points for alphabetical chain of fruits (+10 if last two fruits were apple then banana)
+
++1 point for every 2 seconds passed in a round
+
+random amount of points from +40 to -40
+
+50% chance to get -20 points. else get +20 points
+
++5 points. disable the next trigger.
+
+all future spawns have a 1% chance to spawn twice
+
+when the score reaches 10. synergy with negatives again.
+
+10% chance to trigger all uncommon triggers once and common triggers twice. only activates once.
+
+get a random common trigger [rare]
+
+funny idea. collect things that AREN'T fruits. you can collect spawns.
+
+okay real idea, collect CONSUMABLES. a character will be added that has a few consumables in their base deck (only a select amount, to not Break The Game)
+decks are trees actually
+
+connector ideas:
+
+turn bombfruits into random consumables [uncommon]
+
+temporarily add a consumable to your deck
+
+turn all fruits into their fruit packets [rare]
+
+when you collect a non-fruit [tomato, trash, consumable]
+
+[rare] turn the upcoming fruit into an owned consumable.
+
 
 "upcoming fruit becomes the most common fruit type in your deck"
 
-rare: "1 in 4 chance to turn a random THEN connector into an extender, then destroy this"
+rare: "1 in 10 chance to turn a random THEN connector into an extender, then destroy this"
+
+rare: 1 in 10 chance to give a common trigger a retrigger sticker
 
 
 
+uranium banana reference
 
 
 CONSUMABLES
@@ -255,6 +315,8 @@ x1.5 points
 remove a random fruit from deck
 
 add a bonus to a fruit in your deck
+
+
 
 teleport to the mouse
 
@@ -459,6 +521,18 @@ rare: retrigger all bricks twice
 
 rare: -60 seconds on the timer, but x2 score
 
+pineapple combo starts at 4x
+
+
+PASSIVE BRICKS
+
+
+when you gain 2 or more points, gain +1 additional point
+
+gives you a "right-click menu". You can delete any object except for yourself and the floor.
+
+gives you a double jump
+
 
 GAME STATISTICS
 
@@ -486,6 +560,39 @@ common->uncommon: if a flat note is being played
 
 
 
+NUMBERS ON FRUITS
+
+you can buy these from the fruit shop. and also consumables can help with them. unlike notes, numbers have no inherent meaning.
+
+spawn a random 0 fruit
+
+upcoming fruit becomes the number of its multifruit (1 if none)
+
+all fruits become 0s
+
+fruits increase 2. if they have no value, set them to 2
+
+increase fruits by 1. all increased fruits give +1 point.
+
+when you collect a numbered fruit, with a 50% chance
+
+when you collect a 7 fruit
+
+
+
+
+respawn the most recently destroyed fruit, and give it a random modifier.
+
+
+
+
+VEGETABLES????
+
+
+these DON'T fall from the tree. They come from the ground, and are much harder to grab, but score more points and have
+in depth connector synergies.
+
+
 
 all triggers have a 50% chance to give +2 points
 
@@ -498,8 +605,21 @@ CHEESE all fruits. cheesed fruits give -1 point. 20% chance to respawn the fruit
 when collecting a fruit results in 0 points being gained
 
 
+annoying: when an orange is collected after a pear
 
-when the first fruit is collected
+spawn an apple basket. if an apple falls into it, gain +30 points for each apple that has fallen into it this game.
+
++1 point for each owned trigger if no owned triggers have "e" in their name
+
+turn bricks into uncommon IFs
+
+rare: doubles or halves gravity
+
+
+
+
+
+!!! NO when the first fruit is collected
 
 when the rightmost UNCOMMON trigger activates, with a 50% chance
 
@@ -595,6 +715,17 @@ i don't know if that idea will be all that   fun??
   --body...
 end
 
+STICKERS
+
+GOOD
++points [+1 common +3 uncommon, +20 rare]
+retrigger sticker [starbit]
+
+BAD
+ram: +1 additional dollar to all connectors in shop, cannot be sold
+30% chance to trigger 3 times. else don't trigger
+-points [-1, -3, -20]
+glue is kinda like a sticker? [can't be disconnected manually]
 
 CHALLENGES   IF I GET TO them
 
@@ -602,6 +733,10 @@ connectorless: self-explanatory
 fruitless: collecting a fruit makes you lose, more bombfruits
 start with "trigger nearest trigger", only extenders appear in the shop
 only grapes, you miss you lose
+
+math symbols and numbers are on the fruits. you must make 3 correct math equations each round.
+
+chor. no blueberries.
 
 turns into a legendary trigger if a common-uncommon, uncommon-rare and common-rare extender trigger this game
 
@@ -633,6 +768,17 @@ triggers in the shop can be extenders. you can alos double jump. but your dekc i
 triggers are 50% off, ALL TRIGGERS MUST TRIGGER AT LEAST ONCE! visuals to show what's triggered already please
 a random trigger will duplicate if you own at least 6
 start with a star bit. all items and rerolls cost 1$ more.
+start in the shop with 25$, but you don't get money for remaining time
+timer and score requirement are halved. you have 3 chances to clear each round.
+
+to solve the "if you're struggling you get less money" problem, "you get money for time spent on the timer. lose 1% of score every second, increasing by 1 every 30 seconds"
+
+you have a ton of random chance based events happening at once. random events can also happen. just stupidly random.
+
+the builder: start with a custom deck, and custom values for shop prices and so on. reward for full game completion.
+
+construction worker: instead of freezing items, you can DESTROY them. this means the item won't appear for the rest of the game.
+
 
 every other fruit spawned is TRASH
 

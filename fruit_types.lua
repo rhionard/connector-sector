@@ -79,6 +79,44 @@ fruit_types = {
         return true, false
       end
     },
+    lemon = {
+      size = 30,
+      speed = 200,
+      score = 20,
+      collect = function(fr)
+        game:get_money(-1)
+      end
+    },
+    lime = {
+      size = 30,
+      speed = 200,
+      score = 0,
+      collect = function(fr)
+        game:get_money(1)
+        game:gain(math.floor(-game.pts / 5))
+      end
+    },
+    pear = {
+      size = 30,
+      speed = 130,
+      score = 2
+    },
+    strawberry = {
+      size = 30,
+      speed = 85,
+      score = 1
+    },
+    pineapple = {
+      size = 30,
+      speed = 200,
+      score = 2,
+      collect = function(fr)
+        game.temp.pineapple = (game.temp.pineapple or 0) + 1
+      end,
+      score_mod = function(fr, sc)
+        return sc * game.temp.pineapple
+      end
+    },
     grape = {
       size = 25,
       speed = 90,

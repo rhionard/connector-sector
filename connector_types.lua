@@ -102,6 +102,18 @@ connector_types = {
       pool = "default"
     },
 
+    aisforapple = {
+      rarity = COMMON,
+      c_args = {nil,COMMON},
+      cost = 9,
+      desc = {
+        "Whenever another trigger with",
+        "its name starting with 'A' triggers"
+      },
+      name = "The A Game",
+      pool = "default"
+    },
+
     loser = {
       rarity = COMMON,
       c_args = {nil,COMMON},
@@ -176,6 +188,18 @@ connector_types = {
         "with a 50% chance"
       },
       name = "All On Red",
+      pool = "default"
+    },
+
+    hundredcoin = {
+      rarity = RARE,
+      c_args = {nil,RARE},
+      cost = 7,
+      desc = {
+        "Triggers when the %oscore%! hits 100",
+        "with a 25% chance"
+      },
+      name = "Hundred Coin",
       pool = "default"
     },
 
@@ -398,7 +422,7 @@ connector_types = {
     onepoint = {
       rarity = COMMON,
       c_args = {COMMON, nil},
-      cost = 3,
+      cost = 0,
       func = function(c)
         game:gain(1)
       end,
@@ -652,7 +676,7 @@ connector_types = {
       c_args = {COMMON, nil},
       cost = 6,
       func = function(c)
-        local rfruit = therandomize(1, #fruit.fruits)
+        local rfruit = random_onscreen_fruit_id()
         if fruit.fruits[rfruit] ~= nil then
           fruit:add_bonus(fruit.fruits[rfruit], fruit:random_bonus())
         end
@@ -662,6 +686,50 @@ connector_types = {
         "to a random onscreen fruit"
       },
       name = "Quality of Life",
+      pool = "default"
+    },
+
+    sprinkles = {
+      rarity = COMMON,
+      c_args = {COMMON, nil},
+      cost = 6,
+      start_round = function(c)
+        c.connector.extra.uses = 0
+      end,
+      func = function(c)
+        game:gain(-1)
+        c.connector.extra.uses = (c.connector.extra.uses or 0) + 1
+        if c.connector.extra.uses ~= 10 then
+          return
+        end
+        local cparent = c.parent
+        if c.parent then
+          cparent.connector.perma_bonus = 2
+        end
+      end,
+      desc = {
+        "-1 point",
+        "After 10 triggers, set the",
+        "above trigger's permanent",
+        "bonus points to 2"
+      },
+      name = "Sprinkles",
+      pool = "default"
+    },
+
+    dice = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 6,
+      func = function(c)
+
+      end,
+      desc = {
+        "Doubles probabilities",
+        "for the next 3 seconds",
+        "25% -> 50%"
+      },
+      name = "",
       pool = "default"
     },
 
@@ -768,6 +836,117 @@ connector_types = {
         "1.5 more %ycycles%! to spawn"
       },
       name = "Double Dip",
+      pool = "multifruit"
+    },
+
+    exitwithoutsaving = {
+      rarity = COMMON,
+      c_args = {COMMON, nil},
+      cost = 5,
+      start_round = function(c)
+
+      end,
+      func = function(c)
+        if c.connector.extra.used then
+          return
+        end
+        game:gain(-game.pts)
+        for a, b in ipairs(fruit.fruits) do
+          b.remove = true
+        end
+        game.timer = 60
+        c.connector.extra.used = true
+      end,
+      desc = {
+        "Once per round, sets timer to 60,",
+        "Resets score, and removes all onscreen fruits"
+      },
+      name = "Exit Without Saving",
+      pool = "weird"
+    },
+
+    demolition = {
+      rarity = COMMON,
+      c_args = {COMMON, nil},
+      cost = 5,
+      func = function(c)
+        local rfruit = random_onscreen_fruit_id()--love.math.random(1, #fruit.fruits)
+        if fruit.fruits[rfruit] ~= nil then
+          fruit.fruits[rfruit].remove = true
+        end
+      end,
+      desc = {
+        "Remove a random onscreen fruit"
+      },
+      name = "Demolition",
+      pool = "default"
+    },
+
+    cashout = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 4,
+      func = function(c)
+        for a, b in ipairs(fruit.fruits) do
+          b.remove = true
+          game:gain(4)
+        end
+      end,
+      desc = {
+        "Remove all onscreen fruit,",
+        "+4 points for each fruit removed"
+      },
+      extra_info = function(c)
+        return {
+          "+" .. tostring((#fruit.fruits or 0) * 4)
+        }
+      end,
+      name = "Cashout",
+      pool = "default"
+    },
+
+    litterbonus = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 4,
+      func = function(c)
+        game:gain(math.floor((game.removed_fruits or 0) / 3) * 2)
+      end,
+      desc = {
+        "+2 point for every 3",
+        "%rremoved%! fruits this round"
+      },
+      extra_info = function(c)
+        return {
+          "+" .. tostring(math.floor((game.removed_fruits or 0) / 3) * 2)
+        }
+      end,
+      name = "Litter Bonus",
+      pool = "default"
+    },
+
+    deposit = {
+      rarity = COMMON,
+      c_args = {COMMON, nil},
+      cost = 5,
+      start_round = function(c)
+        c.connector.extra = {}
+        c.connector.extra.used = false
+      end,
+      func = function(c)
+        if c.connector.extra.used then
+          return
+        end
+        game:get_money(#tostring(game.pts))
+        game:gain(-game.pts)
+
+        c.connector.extra.used = true
+      end,
+      desc = {
+        "Once per round, lose all score",
+        "gain 1$ for each digit in score lost"
+      },
+      name = "Deposit",
       pool = "default"
     },
 
@@ -812,7 +991,8 @@ connector_types = {
         end
       end,
       desc = {
-        "Spawns a random amount of random fruits",
+        "Spawns a random amount from",
+        "0 to 5 random fruits",
       },
       name = "Composter",
       pool = "default"
@@ -911,7 +1091,7 @@ connector_types = {
       c_args = {RARE, nil},
       cost = 6,
       func = function(c)
-        fruit_spawner.spawnrate = fruit_spawner.spawnrate / 1.15
+        fruit_spawner.spawnrate = fruit_spawner.spawnrate * 0.85
       end,
       desc = {
         "%g15%%! faster %gspawn rate%! for rest of round"
@@ -1102,7 +1282,8 @@ connector_types = {
       end,
       desc = {
         "%g+1 point%! for",
-        "each second spent %rwithout%! collecting fruit"
+        "each consecutive second spent %rwithout%!",
+        "collecting fruit"
       },
       name = "Meteorite",
       pool = "default"
@@ -1291,6 +1472,36 @@ connector_types = {
       pool = "default"
     },
 
+    multiplicate = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, RARE},
+      cost = 5,
+      func = function(c)
+        return (((fruit_spawner.multi or 0) + 1) % 5) == 0
+      end,
+      desc = {
+        "Triggers if %ymultifruit%! is",
+        "a multiple of 5"
+      },
+      name = "Multiplicate",
+      pool = "default"
+    },
+
+    triplethreat = {
+      rarity = COMMON,
+      c_args = {COMMON, UNCOMMON},
+      cost = 5,
+      func = function(c)
+        return (((fruit_spawner.multi or 0) + 1) % 3) == 0
+      end,
+      desc = {
+        "Triggers if %yPineapple%! combo",
+        "is a multiple of 3"
+      },
+      name = "Triple Threat",
+      pool = "pineapple"
+    },
+
     cooldown = {
       rarity = UNCOMMON,
       c_args = {UNCOMMON, RARE},
@@ -1445,6 +1656,26 @@ connector_types = {
         "%y4%! %rApples%! on screen"
       },
       name = "Appling",
+      pool = "default"
+    },
+
+    waller = {
+      rarity = COMMON,
+      c_args = {COMMON, UNCOMMON},
+      cost = 8,
+      func = function(c)
+        if math.abs(player.x) > wx / 3 - 4 then
+          player.x = 0
+          return therandomize(1,2)
+        end
+        return false
+      end,
+      desc = {
+        "If you're touching the wall,",
+        "teleport to the middle of the",
+        "screen then 50% chance to trigger"
+      },
+      name = "Boxing Glove",
       pool = "default"
     },
 

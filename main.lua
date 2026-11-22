@@ -17,6 +17,7 @@ function love.load()
   require "connector_ui"
   require "shop"
   require "spawn"
+
   love.graphics.setDefaultFilter("nearest", "nearest", 1)
 
   a_hand = love.mouse.getSystemCursor("hand")
@@ -61,6 +62,12 @@ function love.load()
 
   smartmenu:init()
 
+  init_menu()
+
+end
+
+function init_menu()
+  love.graphics.setBackgroundColor(0,0,0)
   the_menu = {
       pos = {0, 0},
       size = {1, 1},
@@ -92,11 +99,27 @@ function love.load()
         }
       }
     }
+end
 
+seeded_states = {}
+function seeded_rand(a,b, seed_)
+  local seed = seed_ or "burger"
+  seeded_states = (seeded_states[seed] or 0) + 1
+  local total = 0
+  local mult = 1
+  for b = 1, #seed do
+    total = total + string.byte(string.sub(seed, b, b)) * mult
+    mult = mult * 50
+
+  end
+  math.randomseed()
 end
 
 function charselect()
-  characters = {"manguyperson", "hoarse"}
+  characters = {"manguyperson", "hoarse", "gamblosing"}
+  for i, j  in ipairs(characters) do
+    sprites["players/" .. j] = love.graphics.newImage("sprites/players/" .. j .. "/highdef.png")
+  end
   local k = {
     pos = {0, 0.5},
     size = {1, 0.5},
@@ -106,12 +129,17 @@ function charselect()
   }
   for a, b in ipairs(characters) do
     table.insert(k.contents, {
-      pos = {0.25 * (a-1), 0},
-      size = {0.25, 1},
+      pos = {(1 / #characters) * (a-1), 0},
+      size = {(1 / #characters), 1},
       engraving = 0.01,
       type = "button",
       button = {
-        draw_func = function() end,
+        draw_func = function(sm, x, y, width, height)
+          if sm.button.val ~= selected_char then
+            love.graphics.setColor(0.5,0.5,0.5,0.5)
+          end
+          love.graphics.draw(sprites["players/" .. sm.button.val], x + width / 2 - 120, y + 120)
+        end,
         func = function(i, j)
           selected_char = j.element.button.val
         end,
@@ -120,19 +148,20 @@ function charselect()
     })
   end
   return {
-          pos = {0, 0.5},
-          size = {1, 0.5},
+          pos = {0, 0},
+          size = {1, 1},
           engraving = 0.01,
           type = "box",
           contents = {
 
             {
               type = "button",
-              pos = {0, 0},
-              size = {1, 1},
-              engraving = 0.4,
+              pos = {0.25, 0},
+              size = {0.5, 0.5},
+              engraving = 0.1,
               button = {
-                draw_func = function() end,
+                draw_func = function(sm, x, y, width, height)
+                end,
                 func = function()
                   game:setup_run(selected_char)
                   game:set_state("main")

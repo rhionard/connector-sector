@@ -182,6 +182,10 @@ function player:collide()
   for i, j in ipairs(fruit.fruits) do
     if aabb(player.x + player.size / 2, j.x + j.size / 2, player.y + j.size / 2, j.y + j.size / 2, j.size, j.size, player.size, player.size  *1.5) then
       fruit:collect(i)
+
+      if j.fruit ~= "pineapple" and game.temp.pineapple then
+        game.temp.pineapple = nil
+      end
     end
   end
 

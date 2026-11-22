@@ -59,7 +59,7 @@ consumable_types = {
     get_desc = function(c)
       return {
         "+2 permanent points to %oGrapes%!",
-        "+" .. tostring(game.stands["grapes"] or 1) .. " -> +" .. tostring((game.stands["grapes"] or 1) + 2)
+        "+" .. tostring((game.stands["grapes"] or 0) + 1) .. " -> +" .. tostring((game.stands["grapes"] or 0) + 3)
       }
     end,
     cost = 6
@@ -105,6 +105,21 @@ consumable_types = {
       }
     end,
     cost = 12
+  },
+  recycling = {
+    func = function(c, id)
+      if #game.deck == 0 then
+        return
+      end
+      table.remove(game.deck, love.math.random(1, #game.deck))
+    end,
+    get_desc = function(c)
+      return {
+        "Remove a random fruit from the tree"
+      }
+    end,
+    cost = 3,
+    rarity = 150
   },
   starbit = {
     func = function(c, id)
@@ -182,7 +197,7 @@ function consumable:use_consumable(id)
     connectors:proc_all_when("consumable", consumable.owned[#consumable.owned])
   end
   local used = consumable:use(consumable.owned[#consumable.owned], id)
-  if used then
+  if used ~= false then
     table.remove(consumable.owned, #consumable.owned)
   end
 end

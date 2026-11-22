@@ -56,7 +56,7 @@ function connectors:proc(c, args, forced_, retriggered_)
     return
   end
 
-  play_sound("kwuh")
+  play_sound("bum", 1, 0.26)
   c.pulse = 0.5
 
   c.connector.times_triggered = (c.connector.times_triggered or 0) + 1
