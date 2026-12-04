@@ -63,6 +63,26 @@ shop_types = {
 
     end,
     off = 0.25
+  },
+  randomly = {
+    populate = function()
+      local pop = {}
+      local finals = {}
+      for a, b in pairs(shop_types) do
+        if a ~= "randomly" then
+          local res = b.populate()
+          for c, d in ipairs(res) do
+            table.insert(pop, {a, d})
+          end
+        end
+      end
+      for a = 1, 7 do
+        local index = love.math.random(1, #pop)
+        table.insert(finals, pop[index])
+        table.remove(pop, index)
+      end
+      return finals
+    end
   }
 }
 
@@ -119,8 +139,12 @@ function shop:init()
   smartmenu:add(shop.open_shop)
 
   shop:add("connector", 20)
-  shop:add("fruit", 480)
-  shop:add("consumable", 940)
+  if (game.round % 3 == 2) then
+    shop:add("fruit", 480)
+  else
+    shop:add("consumable", 480)
+  end
+  shop:add("randomly", 940)
 end
 
 function shop:add(t, x, y_)
@@ -282,6 +306,9 @@ shop_buy_funcs = {
     shop.shop_target.contents[j.element.id] = -1
     shop:open_menu(shop.shop_target)
   end,
+  randomly = function(i, j)
+    shop_buy_funcs[j.element.button.type](i, j)
+  end,
   reroll = function(i, j)
     shop.shop_target.reroll_mod = 0
 
@@ -292,7 +319,11 @@ shop_buy_funcs = {
     shop.shop_target.contents = shop_types[shop.shop_target.type].populate()
     shop:open_menu(shop.shop_target)
 
-
+    for i, j in ipairs(connector_ui.tiles) do
+      if j.connector.type == "snakeeyes" then
+        j.connector.extra.value = (j.connector.extra.value or 0) + 1
+      end
+    end
   end
 }
 
@@ -327,6 +358,12 @@ shop_create_funcs = {
     ob.button.consumable = j
     ob.button.cost = consumable_types[j.type].cost
   end,
+  randomly = function(ob, i, j)
+    local shop_type = j[1]
+    local shop_value = j[2]
+    shop_create_funcs[shop_type](ob, i, shop_value)
+    ob.button.type = shop_type
+  end,
 }
 
 shop_draw_funcs = {
@@ -346,7 +383,7 @@ shop_draw_funcs = {
     love.graphics.printf(j.button.cost .. "$", x, y + sizey, sizex, "center")
   end,
   fruit = function(j, x, y, sizex, sizey)
-    fruit:draw_still(j.button.fruit, x + sizex / 2 + 25, y + sizey / 2 + 25, 60)
+    fruit:draw_still(j.button.fruit, x + 25 + sizex / 2, y + 25 + sizey / 2, 60)
 
     love.graphics.setColor(1,1,1)
     love.graphics.printf(j.button.cost .. "$", x, y + sizey, sizex, "center")
@@ -356,6 +393,9 @@ shop_draw_funcs = {
 
     love.graphics.setColor(1,1,1)
     love.graphics.printf(j.button.cost .. "$", x, y + sizey, sizex, "center")
+  end,
+  randomly = function(j, x, y, sizex, sizey)
+    shop_draw_funcs[j.button.type](j, x, y, sizex, sizey)
   end,
   reroll = function(j, x, y, sizex, sizey)
     love.graphics.printf("ROLL RE", x, y, sizex, "center")

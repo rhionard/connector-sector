@@ -33,6 +33,7 @@ game_states = {
       love.graphics.rectangle("fill", -wx / 3, FLOOR + 25, wx, wy)
 
       player:draw()
+      spawns:draw()
       fruit:draw()
       particle:draw()
 
@@ -71,6 +72,9 @@ game_states = {
       love.graphics.print(next_txt, math.floor(wx / 2) - 50, 10)
       love.graphics.setFont(font_high)
       love.graphics.printf("$" .. game.money, math.floor(wx * 2 / 3) - 110, 30, 100, "right")
+      if game.temp.pineapple then
+        love.graphics.printf("combo: " .. tostring(game.temp.pineapple or 0), math.floor(wx * 2 / 3) - 150, 70, 150, "right")
+      end
       love.graphics.setFont(font_low)
 
       consumable:draw_all(0, wy * 3/4)
@@ -97,6 +101,8 @@ game_states = {
         fruit_spawner:update(dt)
 
         fruit:update(dt)
+
+        spawns:update(dt)
       end
       connector_ui:update(dt)
     end
@@ -116,11 +122,32 @@ game_states = {
   shop = {
     init = function()
       shop:init()
+      spawns:init()
       fruit:init()
       player:init()
       fruit_spawner.next_fruit = nil
 
       player.x = -wx / 3.5
+
+      table.insert(the_menu.contents, {
+        type = "layout",
+        pos = {0,0},
+        size = {2/3, 1},
+        contents = {{
+        color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
+        pos = {0.25, 0.75},
+        size = {0.5, 0.25},
+        engraving = 0.01,
+        type = "button",
+        button = {
+          func = function()
+            game:set_state("main")
+            the_menu.contents = {}
+
+          end,
+          draw_func = function() end
+        }
+      }}})
     end,
     draw = function()
       love.graphics.setBackgroundColor(0.3, 0.55, 0.9)
@@ -195,43 +222,29 @@ function game:draw_deck()
   love.graphics.pop()
 end
 
-function game:setup_run()
+function game:setup_run(char)
+  game.character = char
   game.money = 0
   game.deck = {}
   game.requirement = 25
   game.round = 1
   game.stands = {}
+  game.stands.temp = {}
+  game.temp = {}
   consumable:init()
+  psprite(char)
 
-  for i = 1, 2 do
-    --[[
-    fruit_spawner:add_to_deck("apple")
-    fruit_spawner:add_to_deck("banana")
-    fruit_spawner:add_to_deck("watermelon")
-    fruit_spawner:add_to_deck("cherry")
-    fruit_spawner:add_to_deck("bombfruit")
-    ]]
-
-    --[[
-    fruit_spawner:add_to_deck("blueberries", {boosted = true})
-    fruit_spawner:add_to_deck("apple")
-    fruit_spawner:add_to_deck("apple")
-    fruit_spawner:add_to_deck("bombfruit")
-    fruit_spawner:add_to_deck("bombfruit")
-    ]]
-
-    for a = 1, 5 do
-      fruit_spawner:add_to_deck(fruit_types:random())
-    end
-
-  end
+  playerdata[char].init()
 end
 
 
 function game:play()
   player:init()
   fruit:init()
+  spawns:init()
+  fruit_spawner:reset_deck()
   for i, j in ipairs(connector_ui.tiles) do
+    j.connector.times_triggered = 0
     if (connector_types.list[j.connector.type].start_round ~= nil) then
       connector_types.list[j.connector.type].start_round(j)
     end
@@ -240,6 +253,9 @@ function game:play()
   game.pts = 0
   game.timer = 60
   game.spawnrate = 1
+  game.grape_bonus = 0
+  game.temp = {}
+  game.stands.temp = {}
 
   local floor = math.floor((game.round - 1) / 3)
   local floor_round = (game.round - 1) % 3 + 1
@@ -257,7 +273,13 @@ function game:draw()
   end
 end
 
-function game:gain(pt)
+function game:gain(pt_)
+  local pt = pt_
+  if game.next_score_mult ~= nil then
+    pt = pt * game.next_score_mult
+    game.next_score_mult = nil
+  end
+
   if pt < 0 and game.pts > 0 then
     queues:queue({func = function()
       connectors:proc_all_with_type("loser")
@@ -275,30 +297,52 @@ function game:gain(pt)
     game:win()
   end
 
+  if game.pts == 25 then
+    queues:queue({func = function()
+      connectors:proc_all_with_type("homestretch")
+    end}, 0.05)
+  end
+
+  if game.pts == 100 and therandomize(1,4) then
+    queues:queue({func = function()
+      connectors:proc_all_with_type("hundredcoin")
+    end}, 0.05)
+  end
+
 end
 
 function game:win()
   if not game.won then
     game.pause = true
-    table.insert(menu_buttons, {
-      color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
-      text = "START THE GAME",
-      alttext = "",
-      x = wx / 3 - 132,
-      y = wy * 3 / 4 + 33,
-      sizex = 265,
-      sizey = 65,
-      func = function()
-        game.pause = false
-        game.round = game.round + 1
-        game.money = game.money + 10 + math.floor(game.timer / 5)
-        game:set_state("shop")
-        menu_init("shop")
-        queues:clear()
+    local k = {
+      type = "layout",
+      pos = {0,0},
+      size = {2/3, 1},
+      contents = {
+        {
+          color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
+          pos = {0.25, 0.75},
+          size = {0.5, 0.25},
+          engraving = 0.01,
+          type = "button",
+          button = {
+            func = function()
+              game.pause = false
+              game.round = game.round + 1
+              game.money = game.money + 10 + math.floor(game.timer / 5)
+              the_menu.contents = {}
+              game:set_state("shop")
 
-      end,
-      state = "main",
-    })
+              queues:clear()
+
+
+            end,
+            draw_func = function() end
+          }
+        }
+      }
+    }
+    table.insert(the_menu.contents, k)
   end
   game.won = true
 end
@@ -307,24 +351,38 @@ function game:lose()
   game.won = false
   if not game.lost then
     game.pause = true
-    table.insert(menu_buttons, {
-      color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
-      text = "START THE GAME",
-      alttext = "",
-      x = wx / 3 - 132,
-      y = wy * 3 / 4 + 33,
-      sizex = 265,
-      sizey = 65,
-      func = function()
-        game.pause = false
-        game:set_state("menu")
-        menu_init("menu")
-        game:clear()
-      end,
-      state = "main",
-    })
+    local k = {
+      type = "layout",
+      pos = {0,0},
+      size = {2/3, 1},
+      contents = {
+        {
+          color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
+          pos = {0.25, 0.75},
+          size = {0.5, 0.25},
+          engraving = 0.01,
+          type = "button",
+          button = {
+            draw_func = function () end,
+            func = function()
+              game.pause = false
+              game:set_state("menu")
+              game:clear()
+              init_menu()
+            end,
+          }
+        }
+      }
+    }
+
+    table.insert(the_menu.contents, k)
   end
   game.lost = true
+end
+
+function game:get_money(a)
+  game.money = game.money + a
+  play_sound("moneys")
 end
 
 function game:clear()

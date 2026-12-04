@@ -9,6 +9,11 @@ function fruit:init(startup)
 end
 
 function fruit:add(ft, x, y)
+  if #fruit.fruits > 2000 then
+    print("YOU BROKE THE GAME!")
+    return
+  end
+
   local ob = {}
   ob.fruit = ft
   ob.x = x
@@ -125,6 +130,17 @@ function fruit:update(dt)
     table.remove(fruit.fruits, dels[a])
   end
 
+  for a = #fruit.fruits, 1, -1 do
+    if fruit.fruits[a].remove then
+      connectors:proc_all_when("remove", a)
+
+      particle:add("remove", fruit.fruits[a].x, fruit.fruits[a].y)
+      table.remove(fruit.fruits, a)
+
+      game.temp.removed_fruits = (game.temp.removed_fruits or 0) + 1
+    end
+  end
+
 
 
   dels = {}
@@ -212,8 +228,16 @@ function fruit:collect(fid, dont_remove_, dont_trigger_)
 
   local score_gain = fruit_types.list[ftype].score or 1
 
+  if fruit_types.list[ftype].score_mod then
+    score_gain = fruit_types.list[ftype].score_mod(fruit.fruits[fid], score_gain)
+  end
+
   if game.stands[ftype] then
     score_gain = score_gain + game.stands[ftype]
+  end
+
+  if game.stands.temp[ftype] then
+    score_gain = score_gain + game.stands.temp[ftype]
   end
 
   if fruit.fruits[fid].bonuses["bolded"] then
@@ -248,4 +272,15 @@ function explosion(x, y)
     connectors:proc_all_when("explode")
   end}, 0.1)
 
+end
+
+function random_onscreen_fruit_id()
+  local candidates = {}
+  for i, j in ipairs(fruit.fruits) do
+    table.insert(candidates, i)
+    if j.fruit == "strawberry" then
+      return i
+    end
+  end
+  return candidates[love.math.random(1, #candidates)]
 end

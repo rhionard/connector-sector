@@ -14,8 +14,11 @@ function connector_ui:init(startup)
   ]]
   --u
   --j
-  --connector_ui:add_tile("standstill")
-  --connector_ui:add_tile("temporalsavings")
+  --[[
+  connector_ui:add_tile("bananas")
+  connector_ui:add_tile("fork")
+  connector_ui:add_tile("spiral")
+  ]]
   --connector_ui:add_tile("gforce")
     --[[
   connector_ui:add_tile("morepoints")
@@ -64,10 +67,13 @@ function connector_ui:add_tile(connect_, dont_add)
     return ob
   end
   table.insert(connector_ui.tiles, ob)
+  if game.state == "main" and connector_types.list[connect_].start_round then
+    connector_types.list[connect_].start_round(ob)
+  end
+
 end
 
 function connector_ui:add_copy(connect)
-  local connecty = connect_ or "jump"
   local ob = {}
   ob.x = wx * 5 / 6 + love.math.random(-90, 90)
   ob.y = wy / 2 + love.math.random(-240, 240)
@@ -81,6 +87,9 @@ function connector_ui:add_copy(connect)
   ob.pulse = 0
   ob.sprite = connect.sprite
   table.insert(connector_ui.tiles, ob)
+  if game.state == "main" and connector_types.list[connect_].start_round then
+    connector_types.list[connect_].start_round(ob)
+  end
 end
 
 function connector_ui:make_sprite(j)
@@ -199,9 +208,9 @@ function connector_ui:drawone(j, x, y)
 
   --love.graphics.setColor(1,1,1)
   love.graphics.draw(j.sprite, math.floor(x - sx / 2), math.floor(y - sy / 2), 0, sx / CXSIZE)
-  love.graphics.setColor(0,0,0)
+  love.graphics.setColor(1,1,1)
   love.graphics.setFont(font_lower)
-  love.graphics.printf(j.connector.type, x , y - sy / 2, sx, "center")
+  love.graphics.printf(connector_types.list[j.connector.type].name or "?", x + sx / 2 - 5 , y - sy / 2, sx, "center")
 
   local mx, my = love.mouse.getX(), love.mouse.getY()
   if col(x, mx, y, my, CXSIZE / 2 + 5, CYSIZE / 2 + 10) then
@@ -210,9 +219,19 @@ function connector_ui:drawone(j, x, y)
     love.graphics.setColor(0,0,0)
     love.graphics.printf(connector_types:get_desc(j), x + sx / 2 + 20, y - sy / 3, sx * 3, "center")
   end
-
+  love.graphics.setColor(0,0,0)
   love.graphics.printf(connector_types:get_extra_info(j), x - sx / 2, y + sy / 3, sx, "center")
   love.graphics.setFont(font_low)
+
+  if love.keyboard.isDown("7") then
+    love.graphics.printf(j.connector.times_triggered, x - sx + 10, y + sy / 3, sx, "center")
+    love.graphics.setFont(font_low)
+  end
+
+  if j.connector.stickers and #j.connector.stickers > 0 then
+    love.graphics.printf(j.connector.times_triggered, x - sx + 10, y + sy / 3, sx, "center")
+    love.graphics.setFont(font_low)
+  end
 
   --[[
   if j.child then

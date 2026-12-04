@@ -28,6 +28,16 @@ function fruit_spawner:add_to_deck(fr, extra_)
   table.insert(game.deck, ob)
 end
 
+function fruit_spawner:reset_deck()
+  for i, j in ipairs(game.deck) do
+    for k, l in pairs(j.bonuses) do
+      if l == "temp" or (type(l) == "table" and #l > 0 and l[1] == "temp") then
+        j.bonuses[k] = nil
+      end
+    end
+  end
+end
+
 function fruit_spawner:choose_fruit()
   fruit_spawner.next_fruit = fruit_spawner:choose_from_deck()--{fruit = fruit_types:random()}
 end
@@ -36,12 +46,23 @@ function fruit_spawner:choose_from_deck()
   return game.deck[math.random(1, #game.deck)]
 end
 
-function fruit_spawner:spawn(fr, unoverride_, multi_)
+function fruit_spawner:spawn(fr_, unoverride_, multi_)
   local count = (multi_ or 0) + 1
   local unoverride = unoverride_ or false
 
+  if unoverride_ then
+    count = 1
+  end
+
+  local fr = fr_ or fruit_spawner.next_fruit
+  if fr == nil then
+    return
+  end
+  if fr.fruit == "pear" then
+    count = count * 2
+  end
   for a = 1, math.min(count, 99) do
-    fruit:add(fr or fruit_spawner.next_fruit, love.math.random(-wx / 3.5, wx / 3.5))
+    fruit:add(fr, love.math.random(-wx / 3.5, wx / 3.5))
   end
 
   if not unoverride then

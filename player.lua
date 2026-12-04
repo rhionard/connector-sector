@@ -22,26 +22,6 @@ function player:init()
   player.cycle = 0
 end
 
-
-playerdata = {
-  hoarse = {
-    sprites = {
-      idle = "idlebasket.png",
-      jump = "walk2basket.png",
-      cycle = {"jumpbasket.png", "walk2basket.png"}
-    },
-    name = "Chor"
-  },
-  manguyperson = {
-    sprites = {
-      idle = "idlebasket.png",
-      jump = "jumpbasket.png",
-      cycle = {"jumpbasket.png"}
-    },
-    name = "Blue"
-  }
-}
-
 function psprite(pname)
   local pdata = playerdata[pname].sprites
   player.s_idle = love.graphics.newImage("sprites/players/" .. pname .. "/" .. pdata.idle)
@@ -51,8 +31,6 @@ function psprite(pname)
     table.insert(player.s_walkcycle, love.graphics.newImage("sprites/players/" .. pname .. "/" .. b))
   end
 end
-
-psprite("manguyperson")
 
 function player:draw()
   love.graphics.setColor(1,1,1)
@@ -81,6 +59,8 @@ end
 
 function player:update(dt)
   local pspeed = player.speed
+  local ox, oy = player.x, player.y
+
   if player.stun_timer > 0 then
     player.stun_timer = player.stun_timer - dt
     pspeed = pspeed / 7
@@ -161,6 +141,29 @@ function player:update(dt)
   --   we need to like. geometric mean ?????
 
   player:collide()
+
+  if game.state ~= "shop" then
+
+    if player.x >= math.ceil(wx / 3) then
+      player.x = math.ceil(wx / 3)
+      if player.in_wall ~= 1 then
+        connectors:proc_all_when("wall", "right")
+        play_sound("wood")
+      end
+      player.in_wall = 1
+    elseif player.x <= math.ceil(-wx / 3) then
+      player.x = math.ceil(-wx / 3)
+      if player.in_wall ~= 0 then
+        play_sound("wood")
+        connectors:proc_all_when("wall", "left")
+      end
+      player.in_wall = 0
+
+    else
+      player.in_wall = nil
+    end
+
+  end
 end
 
 function player:jump_upwards_instead_of_downwards()
@@ -177,15 +180,19 @@ end
 
 function player:collide()
   for i, j in ipairs(fruit.fruits) do
-    if aabb(player.x + player.size / 2, j.x + j.size / 2, player.y + j.size / 2, j.y  + j.size / 2, j.size, j.size, player.size, player.size  *1.5) then
+    if aabb(player.x + player.size / 2, j.x + j.size / 2, player.y + j.size / 2, j.y + j.size / 2, j.size, j.size, player.size, player.size  *1.5) then
       fruit:collect(i)
+
+      if j.fruit ~= "pineapple" and game.temp.pineapple then
+        game.temp.pineapple = nil
+      end
     end
   end
 
   if game.state == "shop" then
     local is_shopped = false
     for i, j in ipairs(shop.shops) do
-      if col(j.x + j.sizex / 3, player.x, j.y, player.y, j.sizex * 0.75, j.sizey) then
+      if aabb(player.x, j.x, player.y, j.y, 50, 50, j.sizex, j.sizey) then
         if shop.close then
           shop:open_menu(j)
           shop:ease()
