@@ -508,6 +508,14 @@ end of score mult when timer runs out. common +0.01, uncommon +0.05, rare +0.4
 
 uncommon: exactly one time, multiply score by score mult and reset it
 
+if within 5% of the target, win and gain 10$
+
+if timer is 1, gain 1$
+
+set the largest digit in the timer to the smallest. if it changed, +1$
+
+every time money is gained
+
 BRICKS
 
 connectors with really bad effects but they always activate
@@ -616,6 +624,32 @@ turn bricks into uncommon IFs
 rare: doubles or halves gravity
 
 
+
+
+OOPS! NO BERRIES: WHEN YOU REMOVE A BERRY
+
+SET MULTIFRUIT TO A MINIMUM OF 3 FOR NEXT 3 SECONDS
+
+NEXT FRUIT APPLE? +1 MULTIFRUIT
+
+
+NEXT FRUIT WATERMELON? 50% CHANCE +3 MULTIFRUIT
+
+Extender: Acts as the closest unconnected common THEN. -2 points.
+
+Acts as all unconnected Uncommon triggers. -2% score.
+
+when you destroy a pear
+
+all pears become boosted apples
+
+when you collect a boosted fruit
+
+70% chance to copy a random fruit random_onscreen_fruit_id
+
+the closest fruit to the player becomes golden
+
+the first unstickered trigger next shop gains a retrigger sticker
 
 
 
@@ -733,6 +767,8 @@ connectorless: self-explanatory
 fruitless: collecting a fruit makes you lose, more bombfruits
 start with "trigger nearest trigger", only extenders appear in the shop
 only grapes, you miss you lose
+
+all connectors are extenders. you only get 1 IF trigger.
 
 math symbols and numbers are on the fruits. you must make 3 correct math equations each round.
 

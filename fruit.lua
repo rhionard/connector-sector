@@ -136,8 +136,8 @@ function fruit:update(dt)
 
       particle:add("remove", fruit.fruits[a].x, fruit.fruits[a].y)
       table.remove(fruit.fruits, a)
-      
-      game.removed_fruits = (game.removed_fruits or 0) + 1
+
+      game.temp.removed_fruits = (game.temp.removed_fruits or 0) + 1
     end
   end
 
@@ -234,6 +234,10 @@ function fruit:collect(fid, dont_remove_, dont_trigger_)
 
   if game.stands[ftype] then
     score_gain = score_gain + game.stands[ftype]
+  end
+
+  if game.stands.temp[ftype] then
+    score_gain = score_gain + game.stands.temp[ftype]
   end
 
   if fruit.fruits[fid].bonuses["bolded"] then

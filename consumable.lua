@@ -150,6 +150,31 @@ consumable_types = {
     end,
     cost = 15,
     rarity = 2
+  },
+  mailin = {
+    func = function(c, id)
+      local val = 0
+      for a, b in ipairs(connector_ui.tiles) do
+        if b.connector.c_args[1] ~= nil and b.connector.c_args[2] ~= nil then
+          val = val + 1
+        end
+      end
+      return true
+    end,
+    get_desc = function(c)
+      local val = 0
+      for a, b in ipairs(connector_ui.tiles) do
+        if b.connector.c_args[1] ~= nil and b.connector.c_args[2] ~= nil then
+          val = val + 1
+        end
+      end
+      return {
+        "While in the shop,",
+        "gain 1$ for each extender you own",
+        "Currently " .. tostring(val) .. "$"
+      }
+    end,
+    cost = 1
   }
 }
 

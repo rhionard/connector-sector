@@ -910,7 +910,7 @@ connector_types = {
       c_args = {UNCOMMON, nil},
       cost = 4,
       func = function(c)
-        game:gain(math.floor((game.removed_fruits or 0) / 3) * 2)
+        game:gain(math.floor((game.temp.removed_fruits or 0)))
       end,
       desc = {
         "+2 point for every 3",
@@ -918,7 +918,7 @@ connector_types = {
       },
       extra_info = function(c)
         return {
-          "+" .. tostring(math.floor((game.removed_fruits or 0) / 3) * 2)
+          "+" .. tostring(math.floor((game.temp.removed_fruits or 0)))
         }
       end,
       name = "Litter Bonus",
@@ -1011,6 +1011,21 @@ connector_types = {
         "Spawns an %rApple%!, %oOrange%! and %rCherry%!",
       },
       name = "Fruit Bowl",
+      pool = "default"
+    },
+
+    seedtrade = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 3,
+      func = function(c)
+        --give the seed of the lowest fruit on screen. 10% chance
+      end,
+      desc = {
+        "Spawns a random amount from",
+        "0 to 5 random fruits",
+      },
+      name = "Composter",
       pool = "default"
     },
 
@@ -1214,6 +1229,40 @@ connector_types = {
         "%rCherry%! on screen"
       },
       name = "Cherry Picking",
+      pool = "default"
+    },
+
+    melonseed = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 3,
+      func = function(c)
+        game.stands["temp"]["watermelon"] = (game.stands["temp"]["watermelon"] or 0) + 1
+      end,
+      extra_info = function(c)
+        return {
+          "+" .. (game.stands["temp"]["watermelon"] or 0)
+        }
+      end,
+      desc = {
+        "Temporarily gives watermelons",
+        "+1 base point"
+      },
+      name = "Melon Seed",
+      pool = "default"
+    },
+
+    multiplicity = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 3,
+      func = function(c)
+        fruit_spawner.multi = fruit_spawner.multi + 1
+      end,
+      desc = {
+        "+1 multifruit"
+      },
+      name = "Mitosis",
       pool = "default"
     },
 
@@ -1556,10 +1605,12 @@ connector_types = {
       cost = 3,
       func = function(c)
         GRAVITY = GRAVITY * 1.05
+        game:gain(2)
 
       end,
       desc = {
-        "Increase %ggravity%! by %y10%%!"
+        "Increase %ggravity%! by %y5%%!",
+        "+2 points"
       },
       name = "G Force",
       pool = "default"
@@ -1632,6 +1683,39 @@ connector_types = {
         "Triggers %ythree times%! per round"
       },
       name = "The Rice",
+      pool = "default"
+    },
+
+    spiral = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, RARE},
+      cost = 3,
+      start_round = function(c)
+        c.connector.extra = {}
+      end,
+      func = function(c)
+        c.connector.extra.uses = (c.connector.extra.uses or 0) + 1
+        c.connector.extra.requirement = (c.connector.extra.requirement or 5)
+        if c.connector.extra.uses >= c.connector.extra.requirement then
+          c.connector.extra.requirement = c.connector.extra.requirement + 5
+          c.connector.extra.uses = 0
+          return true
+        end
+        return false
+      end,
+      extra_info = function(c)
+        return {
+          "",
+          "",
+          tostring(c.connector.extra.uses or 0) .. "/" .. tostring(c.connector.extra.requirement or 5)
+        }
+      end,
+      desc = {
+        "Triggers every 5 uses",
+        "After a successful trigger,",
+        "increases requirement by 5"
+      },
+      name = "Downward Spiral",
       pool = "default"
     },
 

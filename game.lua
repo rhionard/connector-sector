@@ -229,6 +229,7 @@ function game:setup_run(char)
   game.requirement = 25
   game.round = 1
   game.stands = {}
+  game.stands.temp = {}
   game.temp = {}
   consumable:init()
   psprite(char)
@@ -254,6 +255,7 @@ function game:play()
   game.spawnrate = 1
   game.grape_bonus = 0
   game.temp = {}
+  game.stands.temp = {}
 
   local floor = math.floor((game.round - 1) / 3)
   local floor_round = (game.round - 1) % 3 + 1
