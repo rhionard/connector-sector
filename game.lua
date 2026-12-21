@@ -79,9 +79,6 @@ game_states = {
 
       consumable:draw_all(0, wy * 3/4)
 
-      if love.keyboard.isDown("m") then
-        game:draw_deck()
-      end
     end,
     update = function(dt)
       if not game.pause then
@@ -148,6 +145,58 @@ game_states = {
           draw_func = function() end
         }
       }}})
+
+      deck_menu_button = {
+        type = "layout",
+        pos = {0,0},
+        size = {2/3, 1},
+        contents = {
+          {
+            color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
+            pos = {0, 0.75},
+            size = {0.2, 0.25},
+            engraving = 0.05,
+            type = "button",
+            button = {
+              draw_func = function () end,
+              func = function()
+
+                local k = {
+                  type = "layout",
+                  pos = {0,0},
+                  size = {1, 1},
+                  contents = {
+                    {
+                      color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
+                      pos = {0, 0},
+                      size = {1, 1},
+                      engraving = 0.1,
+                      type = "box",
+                      contents = {
+
+                      }
+                    }
+                  }
+                }
+                if deck_menu then
+                  table.remove(deck_menu_button.contents, 2)
+                else
+                  local newm = game:create_deck_menu()
+                  for i, j in ipairs(newm) do
+                    table.insert(k.contents[1].contents, j)
+                  end
+                  table.insert(deck_menu_button.contents, k)
+                end
+                deck_menu = not deck_menu
+
+              end,
+            }
+          }
+        }
+      }
+
+      table.insert(the_menu.contents, deck_menu_button)
+      deck_menu_button.id = #the_menu.contents
     end,
     draw = function()
       love.graphics.setBackgroundColor(0.3, 0.55, 0.9)
@@ -208,18 +257,7 @@ function game:init()
 end
 
 function game:draw_deck()
-  love.graphics.setColor(0.2, 0.2, 0.3)
-  local psizex, psizey = 410, 270
-  love.graphics.push()
-  love.graphics.translate(wx / 3 - psizex / 2, wy / 3 - psizey / 4)
-
-  love.graphics.rectangle("fill", 0, 0, psizex, psizey)
-  for i, j in ipairs(game.deck) do
-    local x, y = (i - 1) % 6, math.floor((i - 1) / 6.)
-    love.graphics.setColor(0.3, 0.3, 0.4)
-    fruit:draw_still(j, x * 60 + 60, y * 60 + 60, 60)
-  end
-  love.graphics.pop()
+  --KILLED
 end
 
 function game:setup_run(char)
@@ -231,6 +269,9 @@ function game:setup_run(char)
   game.stands = {}
   game.stands.temp = {}
   game.temp = {}
+  game.stats = {
+    collected = {}
+  }
   consumable:init()
   psprite(char)
 
@@ -259,7 +300,7 @@ function game:play()
 
   local floor = math.floor((game.round - 1) / 3)
   local floor_round = (game.round - 1) % 3 + 1
-  game.requirement = math.floor(20 * math.pow(1.4 + game.round / 70, floor) * math.pow(1.3 + game.round / 70, floor_round))
+  game.requirement = math.floor(20 * math.pow(1.2 + game.round / 140., floor) * math.pow(1.2, floor_round))
   fruit_spawner:init()
   fruit_spawner:choose_fruit()
   game.won = false
@@ -309,6 +350,22 @@ function game:gain(pt_)
     end}, 0.05)
   end
 
+end
+
+function game:create_deck_menu()
+  local res = {}
+  for i, j in ipairs(game.deck) do
+    table.insert(res, {
+      color = {0.2, 0.3, 0.7, 0.3, 0.5, 1},
+      pos = {0.2 * ((i - 1) % 5), 0.2 * math.floor((i - 1) / 5) + 0.2},
+      size = {0.15, 0.15},
+      engraving = 0,
+      type = "deckfruit",
+      fruit = j,
+      contents = {}
+    })
+  end
+  return res
 end
 
 function game:win()

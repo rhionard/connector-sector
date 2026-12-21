@@ -587,6 +587,10 @@ when you collect a numbered fruit, with a 50% chance
 when you collect a 7 fruit
 
 
+once every second, for the first 4 or 5 seconds. probably 3 actually. too easy to activate.
+
+if timer is above 20, does not trigger. else, activates four times [uncommon -> uncommon]
+
 
 
 respawn the most recently destroyed fruit, and give it a random modifier.
@@ -605,6 +609,10 @@ in depth connector synergies.
 all triggers have a 50% chance to give +2 points
 
 increase all probabilities by 5%
+
+if all shop triggers are frozen, acts as one and randomly switches
+
+activating this removes a random frozen trigger from the pool
 
 
 
@@ -656,6 +664,9 @@ the first unstickered trigger next shop gains a retrigger sticker
 !!! NO when the first fruit is collected
 
 when the rightmost UNCOMMON trigger activates, with a 50% chance
+
+
+teleport random onscreen fruit to the mouse???
 
 trigger all lonely uncommon triggers [rare]
 
@@ -806,6 +817,15 @@ a random trigger will duplicate if you own at least 6
 start with a star bit. all items and rerolls cost 1$ more.
 start in the shop with 25$, but you don't get money for remaining time
 timer and score requirement are halved. you have 3 chances to clear each round.
+
+CHARACTER PROGRESSION IDEAS
+
+start with Blue, obviously, the easy tutorial guy with no major gimmick
+Chor is next with the same structure but introducing fruit modifiers
+then the bonus points guy, then extra fruits, then spawns
+maybe a character about passive effects? like luck increasing, score over time, "utensil rain"
+then we start with the more gimmicky characters, like duplication and triggers giving bonus points
+end of round score and bricks also appear somewhere here. bricks are probably a late game addition because they mix up the formula a lot.
 
 to solve the "if you're struggling you get less money" problem, "you get money for time spent on the timer. lose 1% of score every second, increasing by 1 every 30 seconds"
 

@@ -279,6 +279,12 @@ function shop:shopize(s)
   return testermenu
 end
 
+function try_repopulate_shop()
+  if game.state == "shop" and shop.shop_target then
+    shop:open_menu(shop.shop_target)
+  end
+end
+
 shop_buy_funcs = {
   connector = function(i, j)
     connector_ui:add_copy(j.element.button.connector_ui)
