@@ -21,6 +21,7 @@ function fruit:add(ft, x, y)
   ob.vx = 0
   ob.vy = 0
   ob.bonuses = {}
+  ob.bonus_num = 0
 
   fruit:setup(ob, ft, nil, true)
 
@@ -56,11 +57,18 @@ function fruit:drawone(j)
   if fruit_types.list[j.fruit].draw then
     thedraw, layer = fruit_types.list[j.fruit].draw(j)
   end
+
   if not thedraw then
     love.graphics.draw(sprites["fruits/" .. j.fruit], j.x, j.y, j.x / 50 + j.y / 30, j.size / 30, j.size / 30, j.size / 2, j.size / 2)
   end
+
   if love.keyboard.isDown("7") then
     love.graphics.rectangle("line", j.x - j.size / 2, j.y - j.size / 2, j.size, j.size)
+  end
+  if j.bonus_num ~= 0 then
+    love.graphics.setFont(font_low)
+    love.graphics.setColor(0,0,0)
+    love.graphics.print(j.bonus_num, j.x - j.size / 2, j.y - j.size)
   end
 
   if layer then love.graphics.pop() end
@@ -204,9 +212,15 @@ function fruit:collect(fid, dont_remove_, dont_trigger_)
 
   local old_pts = game.pts
 
+  if not dont_remove then
+    fruit.fruits[fid].collected = true
+  end
+
   if not dont_trigger then
     connectors:proc_all_when("collect", fruit.fruits[fid])
   end
+
+
 
   for i, j in ipairs(connector_ui.tiles) do
     if j.connector.type == "meteors" then
@@ -215,6 +229,8 @@ function fruit:collect(fid, dont_remove_, dont_trigger_)
   end
 
   local ftype = fruit.fruits[fid].fruit
+
+  game.stats.collected[ftype] = (game.stats.collected[ftype] or 0) + 1
   if fruit_types.list[ftype].collect then
     fruit_types.list[ftype].collect(fruit.fruits[fid])
   end
@@ -239,6 +255,8 @@ function fruit:collect(fid, dont_remove_, dont_trigger_)
   if game.stands.temp[ftype] then
     score_gain = score_gain + game.stands.temp[ftype]
   end
+
+  score_gain = score_gain + fruit.fruits[fid].bonus_num
 
   if fruit.fruits[fid].bonuses["bolded"] then
     score_gain = score_gain + 5
@@ -274,13 +292,30 @@ function explosion(x, y)
 
 end
 
-function random_onscreen_fruit_id()
+function random_onscreen_fruit_id(filt_)
+  local filt = filt_ or function(x) return true end
+  local candidates = {}
+  for i, j in ipairs(fruit.fruits) do
+
+    if filt(j) and not j.collected then
+      table.insert(candidates, i)
+      if j.fruit == "strawberry" then
+        return i
+      end
+    end
+
+  end
+  return candidates[love.math.random(1, #candidates)]
+end
+
+
+function all_onscreen_fruit_ids()
   local candidates = {}
   for i, j in ipairs(fruit.fruits) do
     table.insert(candidates, i)
     if j.fruit == "strawberry" then
-      return i
+      table.insert(candidates, i, 1)
     end
   end
-  return candidates[love.math.random(1, #candidates)]
+  return candidates
 end

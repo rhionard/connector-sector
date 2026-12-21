@@ -187,6 +187,8 @@ end
 
 function love.draw()
 
+  hover_target = {}
+  
   setcursor = "normal"
   game:draw()
   smartmenu:draw()
@@ -200,6 +202,9 @@ function love.draw()
     love.mouse.setCursor()
     setcursor = ""
   end
+
+  --TODO: deprecate old hover system and draw hover target here
+
 end
 
 

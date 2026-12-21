@@ -96,6 +96,17 @@ smartmenu_types = {
       shop_draw_funcs[sm.override or shop.shop_target.type](sm, x, y, width, height)
     end
   },
+
+  deckfruit = {
+    draw = function(sm, x, y, width, height, depth)
+      local mx, my = love.mouse.getX(), love.mouse.getY()
+      love.graphics.setColor(0.4, 0.5, 0.7, 0.4)
+
+      love.graphics.rectangle("fill", x, y, width, height)
+      love.graphics.setColor(1,1,1)
+      fruit:draw_still(sm.fruit, x + width / 2, y + height / 2, 60)
+    end
+  },
   shoplist = {
     arrange = function(sm, id, el, x, y, width, height, depth)
       smartmenu_drawone(el, 0.1 + 0.1 * id, y, width, height, depth + 1)

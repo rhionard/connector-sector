@@ -19,7 +19,8 @@ function connector_ui:init(startup)
   connector_ui:add_tile("fork")
   connector_ui:add_tile("spiral")
   ]]
-  --connector_ui:add_tile("gforce")
+  connector_ui:add_tile("bombfruit")
+  connector_ui:add_tile("explosiveflavor")
     --[[
   connector_ui:add_tile("morepoints")
   connector_ui:add_tile("bananas")
@@ -87,8 +88,8 @@ function connector_ui:add_copy(connect)
   ob.pulse = 0
   ob.sprite = connect.sprite
   table.insert(connector_ui.tiles, ob)
-  if game.state == "main" and connector_types.list[connect_].start_round then
-    connector_types.list[connect_].start_round(ob)
+  if game.state == "main" and connector_types.list[connect].start_round then
+    connector_types.list[connect].start_round(ob)
   end
 end
 
@@ -255,6 +256,7 @@ function connector_ui:mouse(mx, my, mb)
         connectors:proc_all_when("sell", j)
         table.remove(connector_ui.tiles, i)
         game.money = game.money + 1
+        try_repopulate_shop()
         break
       end
     end

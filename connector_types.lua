@@ -216,6 +216,22 @@ connector_types = {
       pool = "default"
     },
 
+    bonus = {
+      rarity = COMMON,
+      c_args = {nil, COMMON},
+      cost = 2,
+      check_when = "collect",
+      func = function(c, args)
+        return args.bonus_num ~= 0
+      end,
+      desc = {
+        "Triggers when you collect a",
+        "fruit with bonus points"
+      },
+      name = "Bonus Time",
+      pool = "numbers"
+    },
+
     standstill = {
       rarity = UNCOMMON,
       c_args = {nil,UNCOMMON},
@@ -622,6 +638,97 @@ connector_types = {
       pool = "debug"
     },
 
+    numpad = {
+      rarity = COMMON,
+      c_args = {COMMON, nil},
+      cost = 2,
+      func = function(c)
+        local rfruit = random_onscreen_fruit_id()
+        if rfruit ~= nil and fruit.fruits[rfruit] ~= nil then
+          fruit.fruits[rfruit].bonus_num = love.math.random(-9,9)
+        end
+      end,
+      desc = {
+        "Set a random on-screen fruit's",
+        "bonus points to a number from -9 to 9"
+      },
+      name = "Numpad",
+      pool = "numbers"
+    },
+
+    chopsticks = {
+      rarity = COMMON,
+      c_args = {COMMON, nil},
+      cost = 6,
+      func = function(c)
+        local rfruit = random_onscreen_fruit_id(function (x) return x.bonus_num ~= 0 end)
+
+        if rfruit ~= nil and fruit.fruits[rfruit] ~= nil then
+          fruit.fruits[rfruit].collected = true
+          connectors:proc_all_when("collect", fruit.fruits[rfruit])
+          fruit:collect(rfruit)
+        end
+
+        rfruit = random_onscreen_fruit_id(function (x) return x.bonus_num ~= 0 end)
+
+        if rfruit ~= nil and fruit.fruits[rfruit] ~= nil then
+          fruit.fruits[rfruit].collected = true
+          connectors:proc_all_when("collect", fruit.fruits[rfruit])
+          fruit:collect(rfruit)
+        end
+      end,
+      desc = {
+        "Collects 2 random onscreen fruits",
+        "with bonus points, retriggering",
+        "on collect triggers"
+      },
+      name = "Chopsticks",
+      pool = "numbers"
+    },
+
+    plustwo = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 6,
+      func = function(c)
+        for i, j in ipairs(fruit.fruits) do
+          j.bonus_num = j.bonus_num + 2
+        end
+      end,
+      desc = {
+        "All onscreen fruits get +2 bonus points",
+      },
+      name = "Plus Two",
+      pool = "numbers"
+    },
+
+    explosiveflavor = {
+      rarity = UNCOMMON,
+      c_args = {UNCOMMON, nil},
+      cost = 9,
+      func = function(c)
+        local rfruit = random_onscreen_fruit_id(function (f) return f.fruit == "bombfruit" end)
+        if rfruit ~= nil and fruit.fruits[rfruit] ~= nil then
+          fruit.fruits[rfruit].bonus_num = (game.stats.collected["bombfruit"] or 0)
+        end
+      end,
+      desc = {
+        "A random %yonscreen%! Bombfruit",
+        "gains %g+1 bonus point%!",
+        "for each Bombfruit %ycollected%!",
+        "this game"
+      },
+      extra_info = function(c)
+        return {
+          "+" .. (game.stats.collected["bombfruit"] or 0)
+        }
+      end,
+
+      name = "Explosive Flavor",
+      pool = "numbers"
+    },
+
+
     magnet = {
       rarity = COMMON,
       c_args = {COMMON, nil},
@@ -677,7 +784,7 @@ connector_types = {
       cost = 6,
       func = function(c)
         local rfruit = random_onscreen_fruit_id()
-        if fruit.fruits[rfruit] ~= nil then
+        if rfruit ~= nil and fruit.fruits[rfruit] ~= nil then
           fruit:add_bonus(fruit.fruits[rfruit], fruit:random_bonus())
         end
       end,
@@ -844,7 +951,7 @@ connector_types = {
       c_args = {COMMON, nil},
       cost = 5,
       start_round = function(c)
-
+        c.connector.extra = {}
       end,
       func = function(c)
         if c.connector.extra.used then
@@ -868,10 +975,10 @@ connector_types = {
     demolition = {
       rarity = COMMON,
       c_args = {COMMON, nil},
-      cost = 5,
+      cost = 1,
       func = function(c)
         local rfruit = random_onscreen_fruit_id()--love.math.random(1, #fruit.fruits)
-        if fruit.fruits[rfruit] ~= nil then
+        if rfruit ~= nil and fruit.fruits[rfruit] ~= nil then
           fruit.fruits[rfruit].remove = true
         end
       end,
@@ -910,15 +1017,15 @@ connector_types = {
       c_args = {UNCOMMON, nil},
       cost = 4,
       func = function(c)
-        game:gain(math.floor((game.temp.removed_fruits or 0)))
+        game:gain(math.floor((game.temp.removed_fruits or 0) / 2) * 3)
       end,
       desc = {
-        "+2 point for every 3",
+        "+3 points for every 2",
         "%rremoved%! fruits this round"
       },
       extra_info = function(c)
         return {
-          "+" .. tostring(math.floor((game.temp.removed_fruits or 0)))
+          "+" .. tostring(math.floor((game.temp.removed_fruits or 0) / 2) * 3)
         }
       end,
       name = "Litter Bonus",
@@ -1084,7 +1191,7 @@ connector_types = {
       end,
       func = function(c)
         c.connector.extra.uses = (c.connector.extra.uses or 0) + 1
-        if (c.connector.extra.uses == 3) then
+        if (c.connector.extra.uses == 2) then
           game.timer = game.timer + 45
         end
       end,
@@ -1094,7 +1201,7 @@ connector_types = {
         }
       end,
       desc = {
-        "After 3 uses,",
+        "After 2 uses,",
         "+45 seconds on the %btimer%!"
       },
       name = "Alarm Clock",
@@ -1510,12 +1617,12 @@ connector_types = {
       func = function(c)
         local p = c.connector.extra.val or 0
         c.connector.extra.val = p + 1
-        return (c.connector.extra.val == 5)
+        return (c.connector.extra.val == 2)
 
       end,
       desc = {
         "Triggers once per round",
-        "after 5 attempts",
+        "after 2 attempts",
       },
       name = "One",
       pool = "default"
@@ -1725,19 +1832,24 @@ connector_types = {
       cost = 5,
       func = function(c)
         local count = 0
+        local applist = {}
         for i, j in ipairs(fruit.fruits) do
           if fruit:matches(j.fruit, "apple", j) then
-            count = count + 1
+            table.insert(applist, j)
           end
         end
-        if count >= 4 then
+        if #applist >= 3 then
+          for a, b in ipairs(applist) do
+            b.remove = true
+          end
           return true
         end
         return false
       end,
       desc = {
         "Triggers if there are at least",
-        "%y4%! %rApples%! on screen"
+        "%y3%! %rApples%! on screen,",
+        "then removes all apples"
       },
       name = "Appling",
       pool = "default"
@@ -1780,12 +1892,17 @@ connector_types = {
             bananing = true
           end
         end
+        local f = random_onscreen_fruit_id()
+        if f ~= nil and fruit.fruits[f] ~= nil then
+          fruit.fruits[f].remove = true
+        end
         return appling and oranging and bananing
       end,
       desc = {
         "Triggers if there's an",
         "%rApple%!, %oOrange%!, and %yBanana%!",
-        "on screen"
+        "on screen",
+        "Removes a random onscreen fruit"
       },
       name = "Balanced Breakfast",
       pool = "default"

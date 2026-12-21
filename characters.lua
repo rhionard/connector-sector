@@ -7,8 +7,8 @@ playerdata = {
     },
     name = "Chor",
     init = function()
+      fruit_spawner:add_to_deck("blueberries", {boosted = true})
       for i = 1, 2 do
-        fruit_spawner:add_to_deck("blueberries", {boosted = true})
         fruit_spawner:add_to_deck("apple")
         fruit_spawner:add_to_deck("apple")
         fruit_spawner:add_to_deck("bombfruit")
